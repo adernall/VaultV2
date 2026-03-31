@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vault" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Vault</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ===== PASSWORD OVERLAY ===== -->
+<div id="passwordOverlay" class="password-overlay hidden">
+  <div class="blur-bg"></div>
+  <div class="password-card" id="passwordCard">
+    <div class="vault-logo-sm">
+      <svg viewBox="0 0 40 40" fill="none"><rect x="4" y="8" width="32" height="26" rx="4" stroke="var(--accent)" stroke-width="2.5"/><circle cx="20" cy="21" r="5" stroke="var(--accent)" stroke-width="2.5"/><circle cx="20" cy="21" r="2" fill="var(--accent)"/><path d="M20 16V13M20 29V26M25 21H28M12 21H15" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><path d="M16 8V6a4 4 0 018 0v2" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </div>
+    <h2 id="passwordTitle">Welcome to Vault</h2>
+    <p id="passwordSubtitle">Secure your files with a password</p>
+    <div class="password-input-wrap">
+      <input type="password" id="passwordInput" placeholder="Enter password" maxlength="32" autocomplete="off" />
+      <button class="eye-btn" id="eyeBtn" onclick="togglePasswordEye()">
+        <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div id="passwordError" class="password-error hidden">Incorrect password. Try again.</div>
+    <button class="btn-primary full-width" id="passwordSubmit" onclick="handlePasswordSubmit()">Unlock</button>
+    <button class="btn-ghost" id="skipPassword" onclick="skipPasswordSetup()">Skip for now</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app" class="app hidden">
+
+  <!-- ===== PAGES ===== -->
+  <div class="pages-wrapper">
+
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+      <div class="page-header">
+        <div class="header-top">
+          <div>
+            <span class="page-label">My Vault</span>
+            <h1 class="page-title">Home</h1>
+          </div>
+          <button class="icon-btn" onclick="openSettings()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          </button>
+        </div>
+        <!-- Upload Bar -->
+        <div class="upload-bar" onclick="triggerUpload()">
+          <div class="upload-bar-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload files</span>
+          </div>
+          <span class="upload-types">Images · Docs · PDFs · Audio · Video</span>
+        </div>
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.mp3,.wav,.mp4,.mov,.avi,.txt" onchange="handleFileUpload(event)" style="display:none" />
+      </div>
+      <div class="page-scroll">
+        <div class="section-label">Recently Accessed</div>
+        <div id="recentGrid" class="file-grid">
+          <div class="empty-state" id="emptyHome">
+            <svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="48" height="40" rx="6" stroke="var(--muted)" stroke-width="2"/><path d="M20 28h24M20 36h16" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/><path d="M8 20h48" stroke="var(--muted)" stroke-width="2"/></svg>
+            <p>No files yet.<br/>Upload something above!</p>
+          </div>
+        </div>
+        <div class="section-label" id="allFilesLabel" style="display:none">All Files</div>
+        <div id="allFilesGrid" class="file-grid"></div>
+      </div>
+    </div>
+
+    <!-- SEARCH PAGE -->
+    <div id="page-search" class="page">
+      <div class="page-header">
+        <span class="page-label">Find anything</span>
+        <h1 class="page-title">Search</h1>
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search your vault..." oninput="handleSearch()" autocomplete="off" />
+          <button class="clear-search hidden" id="clearSearch" onclick="clearSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="filter-chips">
+          <button class="chip active" onclick="filterSearch('all',this)">All</button>
+          <button class="chip" onclick="filterSearch('image',this)">Images</button>
+          <button class="chip" onclick="filterSearch('pdf',this)">PDFs</button>
+          <button class="chip" onclick="filterSearch('doc',this)">Docs</button>
+          <button class="chip" onclick="filterSearch('audio',this)">Audio</button>
+          <button class="chip" onclick="filterSearch('video',this)">Video</button>
+        </div>
+      </div>
+      <div class="page-scroll">
+        <div id="searchResults" class="file-grid">
+          <div class="empty-state">
+            <svg viewBox="0 0 64 64" fill="none"><circle cx="28" cy="28" r="18" stroke="var(--muted)" stroke-width="2"/><path d="M42 42L56 56" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>
+            <p>Start typing to search<br/>your uploaded files</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLECTIONS PAGE -->
+    <div id="page-collections" class="page">
+      <div class="page-header" id="collectionsHeader">
+        <div class="header-top">
+          <div>
+            <span class="page-label">Organised</span>
+            <h1 class="page-title">Collections</h1>
+          </div>
+          <button class="icon-btn accent" onclick="showNewCollectionModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="page-scroll">
+        <div id="collectionsGrid" class="collections-grid">
+          <div class="empty-state" id="emptyCollections">
+            <svg viewBox="0 0 64 64" fill="none"><path d="M8 20h48v32a4 4 0 01-4 4H12a4 4 0 01-4-4V20z" stroke="var(--muted)" stroke-width="2"/><path d="M8 20l4-8h16l4 8" stroke="var(--muted)" stroke-width="2"/></svg>
+            <p>No collections yet.<br/>Tap + to create one!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- META EXTRACT PAGE -->
+    <div id="page-meta" class="page">
+      <div class="page-header">
+        <span class="page-label">File Intelligence</span>
+        <h1 class="page-title">Meta Extract</h1>
+      </div>
+      <div class="page-scroll">
+        <div class="meta-choose-area" id="metaChooseArea">
+          <div class="meta-choose-inner">
+            <div class="meta-icon-big">
+              <svg viewBox="0 0 64 64" fill="none"><rect x="8" y="4" width="36" height="48" rx="4" stroke="var(--accent)" stroke-width="2"/><path d="M28 4v12h16" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="48" r="12" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2"/><path d="M44 48h8M48 44v8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><path d="M20 28h16M20 36h10" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Choose a file to inspect</h3>
+            <p>Extract full metadata: creation date, modifications, file type, dimensions, duration, and more.</p>
+            <button class="btn-primary" onclick="openMetaPicker()">Choose File</button>
+          </div>
+        </div>
+        <div id="metaResults" class="meta-results hidden"></div>
+      </div>
+    </div>
+
+  </div><!-- end pages-wrapper -->
+
+  <!-- ===== BOTTOM TAB ===== -->
+  <nav class="bottom-tab" id="bottomTab">
+    <button class="tab-btn active" id="tab-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab-btn" id="tab-search" onclick="switchTab('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Search</span>
+    </button>
+    <button class="tab-btn" id="tab-collections" onclick="switchTab('collections')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      <span>Collections</span>
+    </button>
+    <button class="tab-btn" id="tab-meta" onclick="switchTab('meta')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span>Meta</span>
+    </button>
+  </nav>
+
+</div><!-- end app -->
+
+
+<!-- ===== MODALS & OVERLAYS ===== -->
+
+<!-- File Viewer Modal -->
+<div id="fileViewerModal" class="modal-overlay hidden" onclick="closeFileViewer(event)">
+  <div class="modal-card file-viewer-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <button class="back-btn" onclick="closeFileViewer()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="fileViewerName" class="modal-title"></span>
+      <button class="icon-btn" id="fileViewerDots" onclick="openFileMenu(currentViewingFile)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      </button>
+    </div>
+    <div class="file-viewer-body" id="fileViewerBody"></div>
+  </div>
+</div>
+
+<!-- Three-Dot Menu -->
+<div id="fileMenu" class="bottom-sheet hidden" onclick="closeFileMenu(event)">
+  <div class="bottom-sheet-card" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-file-info" id="sheetFileInfo"></div>
+    <div class="sheet-actions">
+      <button class="sheet-action" onclick="openMetaForFile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        <span>Extract Metadata</span>
+      </button>
+      <button class="sheet-action" onclick="addToCollectionFromMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <span>Add to Collection</span>
+      </button>
+      <button class="sheet-action" onclick="shareFile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span>Share</span>
+      </button>
+      <button class="sheet-action" onclick="showFileInfo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>File Info</span>
+      </button>
+      <button class="sheet-action danger" onclick="deleteFileFromMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        <span>Delete File</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- New Collection Modal -->
+<div id="newCollectionModal" class="modal-overlay hidden" onclick="closeNewCollectionModal(event)">
+  <div class="modal-card small-modal" onclick="event.stopPropagation()">
+    <h3>New Collection</h3>
+    <p>Give your collection a name</p>
+    <input type="text" id="newCollectionName" placeholder="e.g. Work, Travel, Music..." maxlength="50" />
+    <div class="modal-icon-grid" id="collectionIconPicker">
+      <button class="coll-icon-btn active" data-icon="📁" onclick="selectCollIcon(this)">📁</button>
+      <button class="coll-icon-btn" data-icon="🎵" onclick="selectCollIcon(this)">🎵</button>
+      <button class="coll-icon-btn" data-icon="📷" onclick="selectCollIcon(this)">📷</button>
+      <button class="coll-icon-btn" data-icon="🎬" onclick="selectCollIcon(this)">🎬</button>
+      <button class="coll-icon-btn" data-icon="📚" onclick="selectCollIcon(this)">📚</button>
+      <button class="coll-icon-btn" data-icon="💼" onclick="selectCollIcon(this)">💼</button>
+      <button class="coll-icon-btn" data-icon="🌟" onclick="selectCollIcon(this)">🌟</button>
+      <button class="coll-icon-btn" data-icon="🏠" onclick="selectCollIcon(this)">🏠</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeNewCollectionModal()">Cancel</button>
+      <button class="btn-primary" onclick="createNewCollection()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add to Collection Modal -->
+<div id="addToCollModal" class="modal-overlay hidden" onclick="closeAddToCollModal(event)">
+  <div class="modal-card small-modal" onclick="event.stopPropagation()">
+    <h3>Add to Collection</h3>
+    <p>Select one or more collections</p>
+    <div id="collectionPickerList" class="coll-picker-list"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeAddToCollModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmAddToCollection()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collection View (inside Collections page) -->
+<div id="collectionView" class="page-overlay hidden">
+  <div class="page-header">
+    <div class="header-top">
+      <button class="back-btn" onclick="closeCollectionView()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="coll-title-area">
+        <span id="collViewIcon" class="coll-icon-big"></span>
+        <h1 id="collViewTitle" class="page-title"></h1>
+      </div>
+      <button class="icon-btn accent" onclick="showAddSubCollectionModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="page-scroll">
+    <div class="section-label" id="subCollLabel">Sub-Collections</div>
+    <div id="subCollGrid" class="collections-grid"></div>
+    <div class="section-label" id="collFilesLabel">Files</div>
+    <div id="collFilesGrid" class="file-grid"></div>
+    <div class="empty-state" id="emptyCollView" style="display:none">
+      <p>This collection is empty.<br/>Add files from the home page.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Overlay -->
+<div id="settingsOverlay" class="page-overlay hidden">
+  <div class="page-header">
+    <div class="header-top">
+      <button class="back-btn" onclick="closeSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">Settings</h1>
+    </div>
+  </div>
+  <div class="page-scroll settings-scroll">
+    <div class="settings-group">
+      <div class="settings-label">Security</div>
+      <div class="settings-item" onclick="openChangePassword()">
+        <div class="settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <span>Change Password</span>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="settings-item danger-item" onclick="removePassword()">
+        <div class="settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <span>Remove Password</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-label">Storage</div>
+      <div class="settings-item">
+        <div class="settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+          <span id="storageUsed">Calculating storage...</span>
+        </div>
+      </div>
+      <div class="settings-item danger-item" onclick="confirmClearAll()">
+        <div class="settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          <span>Clear All Data</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-label">About</div>
+      <div class="settings-item">
+        <div class="settings-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Vault v1.0.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Overlay -->
+<div id="changePasswordOverlay" class="page-overlay hidden">
+  <div class="page-header">
+    <div class="header-top">
+      <button class="back-btn" onclick="closeChangePassword()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="page-title">Change Password</h1>
+    </div>
+  </div>
+  <div class="page-scroll settings-scroll">
+    <div class="change-pw-form">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="currentPwInput" placeholder="Enter current password" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="newPwInput" placeholder="Enter new password" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirmPwInput" placeholder="Confirm new password" />
+      </div>
+      <div id="changePwError" class="password-error hidden"></div>
+      <button class="btn-primary full-width" onclick="submitChangePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- File Info Modal -->
+<div id="fileInfoModal" class="modal-overlay hidden" onclick="closeFileInfoModal(event)">
+  <div class="modal-card small-modal" onclick="event.stopPropagation()">
+    <h3>File Info</h3>
+    <div id="fileInfoContent" class="file-info-content"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeFileInfoModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
